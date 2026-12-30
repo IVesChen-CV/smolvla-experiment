@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmolVLA 雙因子實驗</title>
+<meta name="description" content="以動畫說明目標物位置與起始姿態的變化，並列出 SmolVLA 在各條件下的夾爪中心 Tcpr 平均值與最大值。">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#122743;background:#fff;font:16px/1.65 system-ui,"Microsoft JhengHei",sans-serif}
+main{width:min(94%,1480px);margin:clamp(32px,6vh,84px) auto}
+header{margin-bottom:clamp(28px,4.5vh,60px)}
+.kicker{display:flex;align-items:center;gap:12px;letter-spacing:.15em;font:600 12px/1.4 ui-monospace,Consolas,monospace;color:#355577}
+h1{font-size:clamp(32px,4vw,60px);letter-spacing:-.035em;line-height:1.25;margin:17px 0 10px}
+h1 span{color:#1652a0;letter-spacing:-.05em}
+p{margin:0;color:#50637b;font-size:clamp(16px,1.3vw,20px)}
+section{display:grid;grid-template-columns:10fr 9fr;gap:clamp(20px,2.1vw,36px)}
+figure{margin:0;min-width:0}
+a{display:block;position:relative;cursor:zoom-in;border-radius:12px;overflow:hidden;outline:1px solid #dfe5ec;outline-offset:-1px;background:#fbfbfc}
+img{display:block;width:100%;height:auto}
+.expand,button{display:grid;place-items:center;border:1px solid #d6e0ec;background:#fff;color:#284765;width:38px;height:38px;border-radius:9px}
+.expand{position:absolute;bottom:12px;left:12px}
+a:hover .expand,button:hover{color:white;background:#174d91}
+:focus-visible{outline:3px solid #1762bb;outline-offset:3px}
+figcaption{padding:18px 0;border-bottom:1px solid #dbe2ea}
+h2{font-size:clamp(19px,1.6vw,25px);margin:0 0 8px;line-height:1.4;display:flex;gap:12px;align-items:center}
+b{font:600 14px/26px Consolas,monospace;text-align:center;width:26px;color:#fff;background:#144679;border-radius:5px}
+.levels{display:flex;align-items:center;flex-wrap:wrap;gap:6px 24px;color:#42586e;font-size:15px;font-variant-numeric:tabular-nums}
+.levels span:before{content:"";display:inline-block;width:9px;height:9px;background:#5099ff;border-radius:50%;margin:0 8px 1px 0}
+.levels span+span:before{background:#0c3666}
+footer{color:#54677d;font-size:15px;margin:22px 0;display:flex;align-items:baseline;gap:10px}
+footer:before{content:"";width:9px;height:9px;border-radius:50%;background:#dc622d;flex:none}
+dialog{border:none;padding:0;border-radius:12px;width:fit-content;max-width:96vw;max-height:96dvh;background:#fbfbfc;color:inherit}
+dialog::backdrop{background:#091a32d9}
+dialog div{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 10px 20px;border-bottom:1px solid #dde3ec;gap:16px}
+dialog img{width:auto;max-width:96vw;max-height:calc(96dvh - 60px);margin:auto;object-fit:contain}
+button{cursor:pointer}
+body:has(dialog[open]){overflow:hidden}
+.results{margin:clamp(34px,5vw,66px) 0 0;display:grid;grid-template-columns:minmax(260px,1fr) 2.1fr;gap:4%;align-items:start}
+.results h2{font-size:clamp(24px,2vw,32px);margin-bottom:14px}
+.results p{font-size:16px;margin:6px 0}
+.results small{display:block;color:#596c80;font-size:14px;margin-top:12px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums;text-align:center}
+th,td{padding:12px 4px;border-bottom:1px solid #d6e0ea}
+thead tr:first-child{color:white;background:#163d68}
+thead tr:first-child th+th{border-left:1px solid #5b7591}
+thead tr:nth-child(2),tbody th{background:#f2f6fa;color:#244466}
+td{font-weight:650;font-size:18px}
+td span{color:#4d647c;font-weight:400;font-size:15px;white-space:nowrap;display:inline-block}
+tbody tr:hover td{background:#f6faff}
+@media(max-width:1000px){.results{grid-template-columns:1fr;gap:16px}}
+@media(max-width:620px){td,th{font-size:14px;padding:10px 2px}td span{display:block;font-size:13px}}
+@media(max-width:900px){
+ main{width:min(91%,720px)}section{grid-template-columns:1fr;gap:30px}
+ .expand{width:32px;height:32px;left:7px;bottom:7px}
+ figcaption{padding:14px 0 18px}.levels{gap:6px 18px;font-size:14px}
+}
+@media(max-width:650px) and (orientation:portrait){
+ dialog{width:96vw}
+ dialog img{width:165vw;max-width:none;max-height:none}
+ dialog div{position:sticky;left:0}
+}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <div class="kicker"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="#144679"><rect x="1" y="1" width="9" height="9" rx="2"/><rect x="14" y="1" width="9" height="9" rx="2" fill="#5099ff"/><rect x="1" y="14" width="9" height="9" rx="2" fill="#5099ff"/><circle cx="18.5" cy="18.5" r="4.5" fill="#dc622d"/></svg>機械手臂實驗紀錄</div>
+  <h1><span>SmolVLA</span> 雙因子實驗</h1>
+  <p>當目標物的位置或機械手臂的起始姿態改變時，SmolVLA 控制手臂靠近目標的表現會如何變化？</p>
+ </header>
+ <section aria-label="兩個實驗因子的動畫示意">
+  <figure>
+   <a href="assets/target_variation_10_15.gif" aria-label="放大目標物位置變異動畫">
+    <img src="assets/target_variation_10_15.gif" width="1400" height="800" alt="固定機械手臂的起始姿態，讓方塊中心沿 X、Y 軸偏移，每個水準各有八個方向。">
+    <span class="expand"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path id="expand" d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg></span>
+   </a>
+   <figcaption><h2><b>A</b>目標物位置變異</h2>
+    <div class="levels"><span>水準 1　±10 mm</span><span>水準 2　±15 mm</span></div>
+   </figcaption>
+  </figure>
+  <figure>
+   <a href="assets/pose_variation_range_5_10.gif" aria-label="放大起始姿態變異動畫">
+    <img src="assets/pose_variation_range_5_10.gif" width="1260" height="800" alt="固定夾爪前端的位置，改變夾爪繞 X、Y 軸的傾斜角度，每個水準各有八個方向。">
+    <span class="expand"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#expand"/></svg></span>
+   </a>
+   <figcaption><h2><b>B</b>起始姿態變異</h2>
+    <div class="levels"><span>水準 1　±5°</span><span>水準 2　±10°</span></div>
+   </figcaption>
+  </figure>
+ </section>
+ <footer>每個水準各記錄 8 個方向。圖中的圓點代表實際記錄的位置或姿態，點與點之間的移動以內插動畫呈現。</footer>
+ <section class="results" aria-labelledby="results-title">
+  <div>
+   <h2 id="results-title">實驗結果</h2>
+   <strong>Tcpr（夾爪中心）・單位 mm</strong>
+   <p id="reading">每格列出 8 次取向的平均值，括號內為最大值。</p>
+   <small id="key">0 表示該因子維持基準設定。<br>「—」表示尚無資料。</small>
+  </div>
+  <table aria-label="各組目標物位置和起始姿態的 Tcpr 平均值與最大值，單位為毫米" aria-describedby="reading key">
+   <thead>
+    <tr><th rowspan="2" scope="col">目標物位置<br>變異範圍</th><th colspan="3" scope="colgroup">起始姿態變異範圍</th></tr>
+    <tr><th scope="col">0°</th><th scope="col">±5°</th><th scope="col">±10°</th></tr>
+   </thead>
+   <tbody>
+    <tr><th scope="row">0 mm</th><td>0.86 <span>(1.12)</span></td><td>1.08 <span>(1.85)</span></td><td>1.16 <span>(1.90)</span></td></tr>
+    <tr><th scope="row">±10 mm</th><td>3.98 <span>(8.45)</span></td><td>—</td><td>—</td></tr>
+    <tr><th scope="row">±15 mm</th><td>14.05 <span>(20.32)</span></td><td>6.41 <span>(7.56)</span></td><td>—</td></tr>
+   </tbody>
+  </table>
+ </section>
+</main>
+<dialog aria-labelledby="caption">
+ <div><strong id="caption"></strong><button aria-label="關閉放大圖" autofocus><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8"><path d="m4 4 12 12M4 16 16 4"/></svg></button></div>
+ <img alt="">
+</dialog>
+<script>
+const viewer = document.querySelector('dialog');
+const large = viewer.querySelector('img');
+for (const link of document.querySelectorAll('figure a')) {
+  link.onclick = event => {
+    if (!viewer.showModal || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    large.src = link.href;
+    large.alt = link.querySelector('img').alt;
+    viewer.querySelector('strong').textContent = link.closest('figure').querySelector('h2').textContent.replace(/^([AB])/, '$1　');
+    viewer.showModal();
+    viewer.scrollLeft = 0;
+  };
+}
+viewer.querySelector('button').onclick = () => viewer.close();
+viewer.onclick = event => { if (event.target === viewer) viewer.close(); };
+</script>
+</body>
+</html>
